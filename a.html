@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Steam Clan Profile Library</title>
+
+<style>
+:root{
+  --bg:#0f1218;
+  --panel:#161b22;
+  --panel2:#11161d;
+  --border:#273244;
+  --text:#d7e3ee;
+  --muted:#9aa8b6;
+  --accent:#66c0f4;
+  --danger:#c0392b;
+  --warn:#f39c12;
+  --ok:#27ae60;
+  --shadow: 0 8px 30px rgba(0,0,0,.45);
+  --radius: 14px;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(102,192,244,.18), transparent 60%),
+    radial-gradient(1000px 500px at 110% 0%, rgba(102,192,244,.10), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  padding:32px 18px 60px;
+}
+.container{max-width:1100px;margin:0 auto;}
+
+header{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  margin-bottom:28px;
+}
+h1{
+  margin:0 0 14px 0;
+  font-size: clamp(40px, 5.5vw, 56px);
+  font-weight:800;
+  letter-spacing:-0.5px;
+  color:#e6edf3;
+  text-align:center;
+  align-self:center;
+  text-shadow:
+    0 1px 0 rgba(0,0,0,.6),
+    0 6px 18px rgba(0,0,0,.35);
+}
+
+.panel{
+  background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 30%), var(--panel);
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding:18px;
+}
+.stack{display:grid; gap:14px;}
+fieldset{
+  border:1px solid var(--border);
+  border-radius: 12px;
+  padding:14px;
+  background: var(--panel2);
+}
+legend{
+  padding:0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing:.4px;
+  text-transform: uppercase;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:12px;
+  margin-top:8px;
+}
+.form-grid .full{grid-column:1/-1;}
+
+label{
+  display:block;
+  font-size:14px;
+  color:var(--muted);
+  margin:0 0 6px;
+}
+.req::after{
+  content:" *";
+  color: var(--accent);
+  font-weight:800;
+}
+.help{
+  margin-top:6px;
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.35;
+}
+
+input{
+  width:100%;
+  padding:13px 12px;
+  border-radius: 10px;
+  border:1px solid var(--border);
+  background:#0b1016;
+  color:var(--text);
+  outline:none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+  font-size:14px;
+}
+input:focus{
+  border-color: rgba(102,192,244,.7);
+  box-shadow: 0 0 0 3px rgba(102,192,244,.18);
+}
+input::placeholder{color:#6f7d8b;}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top:10px;
+}
+
+button{
+  padding:12px 13px;
+  border-radius: 10px;
+  border:1px solid transparent;
+  cursor:pointer;
+  font-weight:800;
+  letter-spacing:.2px;
+  transition: transform .05s ease, filter .15s ease, border-color .15s ease;
+  user-select:none;
+}
+button:active{transform: translateY(1px);}
+
+.btn-primary{background:var(--accent); color:#071018;}
+.btn-secondary{background:transparent; color:var(--text); border-color:var(--border);}
+.btn-danger{background:var(--danger); color:white;}
+.btn-warn{background:var(--warn); color:#1b1200;}
+.btn-ok{background:var(--ok); color:white;}
+.btn-secondary:hover, .btn-primary:hover, .btn-danger:hover, .btn-warn:hover, .btn-ok:hover{filter:brightness(1.05);}
+
+/* top line */
+.topline{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:6px;
+}
+.clan-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:999px;
+  border:1px solid rgba(102,192,244,.35);
+  background: rgba(102,192,244,.10);
+  box-shadow: 0 10px 28px rgba(0,0,0,.25);
+}
+.clan-pill .clanName{
+  color:var(--accent);
+  font-weight:900;
+  letter-spacing:.4px;
+}
+.count-pill{
+  font-size:15px;
+  font-weight:800;
+  color:var(--accent);
+}
+
+.status{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap:16px;
+  margin-top:16px;
+}
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 45%), #121824;
+  border:1px solid var(--border);
+  border-radius: 14px;
+  padding:14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.35);
+  display:grid;
+  gap:10px;
+  word-break: break-word;
+}
+.row{display:flex; gap:12px; align-items:center;}
+.avatar{
+  width:72px;height:72px;border-radius:12px;
+  object-fit:cover;background:#0b1016;border:1px solid var(--border);
+  flex: 0 0 auto;
+}
+.who{display:grid; gap:6px; min-width:0;}
+.who strong{font-size:16px;}
+.who span{color:var(--muted); font-size:14px;}
+
+a{color:var(--accent); text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+.card-actions{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:10px;
+}
+.empty{
+  color:var(--muted);
+  text-align:center;
+  padding:22px 10px;
+  border:1px dashed var(--border);
+  border-radius: 14px;
+  background: rgba(255,255,255,.02);
+  margin-top:16px;
+}
+
+@media (max-width: 720px){
+  .form-grid{grid-template-columns: 1fr;}
+  .grid{grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>Steam Clan Profile Library</h1>
+
+  <div class="topline" aria-live="polite">
+    <div class="clan-pill">
+      <strong>Clan:</strong>
+      <span class="clanName" id="clanNameTop"></span>
+    </div>
+    <div class="count-pill" id="statusText">0 profiles</div>
+  </div>
+</header>
+
+<div class="panel stack">
+
+  <fieldset>
+    <legend>Clan Code</legend>
+
+    <div class="form-grid">
+      <div class="full">
+        <label class="req" for="clanInput">Clan code</label>
+        <input id="clanInput" placeholder="e.g., CLAN-5JVEC4LE" autocomplete="off" required />
+
+        <div class="actions">
+          <button class="btn-warn" id="loadClanBtn" type="button">🔄 Load clan</button>
+          <button class="btn-ok" id="copyClanBtn" type="button">📋 Copy clan code</button>
+          <span class="status" id="currentClanText"></span>
+        </div>
+
+        <div class="help">
+          Paste a clan code and click <strong>Load clan</strong> to fetch profiles from Supabase.
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Add / Edit Profile</legend>
+
+    <form id="profileForm">
+      <div class="form-grid">
+        <div>
+          <label class="req" for="steamInput">Steam display name</label>
+          <input id="steamInput" placeholder="e.g., CaptainWaffles" autocomplete="off" required />
+        </div>
+
+        <div>
+          <label class="req" for="discordInput">Discord name</label>
+          <input id="discordInput" placeholder="e.g., waffles#1234 or waffles" autocomplete="off" required />
+        </div>
+
+        <div class="full">
+          <label class="req" for="steamLinkInput">Steam profile link</label>
+          <input id="steamLinkInput" placeholder="https://steamcommunity.com/id/yourname" autocomplete="off" required />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="addBtn">Add profile</button>
+        <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none;">Cancel edit</button>
+        <span class="status" id="editHint"></span>
+      </div>
+    </form>
+  </fieldset>
+
+  <fieldset>
+    <legend>Search & Sort</legend>
+
+    <div class="form-grid">
+      <div class="full">
+        <label for="searchInput">Search</label>
+        <input id="searchInput" placeholder="Search Steam name, Discord, or link…" />
+        <div class="help">Search updates instantly as you type.</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-secondary" id="sortBtn" type="button">Sort: Off</button>
+      <button class="btn-secondary" id="clearSearchBtn" type="button">Clear search</button>
+    </div>
+  </fieldset>
+
+  <div id="profileGrid" class="grid"></div>
+  <div id="emptyState" class="empty" style="display:none;">No profiles yet. Load a clan, then add one above.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://ockgfqmvvouysgduegty.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ja2dmcW12dm91eXNnZHVlZ3R5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzExNTUwNzQsImV4cCI6MjA4NjczMTA3NH0.ANfnuVaGp83o3B7_uNz9pQa-Wp9EU0neV0gNDoKSacw";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+
+<script>
+/**
+ * AVATARS (backend):
+ * Uses your Supabase Edge Function:
+ *   https://ockgfqmvvouysgduegty.functions.supabase.co/steam-avatar?url=<steam_profile_url>
+ * The function returns JSON: { avatar: "https://....jpg" }
+ */
+const AVATAR_API_BASE = "https://ockgfqmvvouysgduegty.functions.supabase.co/steam-avatar";
+
+let profiles = [];
+let clanId = "";
+let clanName = "";
+let editId = null;
+let sortAZ = false;
+
+const clanNameTop = document.getElementById("clanNameTop");
+const statusText = document.getElementById("statusText");
+
+const editHint = document.getElementById("editHint");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
+const addBtn = document.getElementById("addBtn");
+const sortBtn = document.getElementById("sortBtn");
+
+const steamInput = document.getElementById("steamInput");
+const discordInput = document.getElementById("discordInput");
+const steamLinkInput = document.getElementById("steamLinkInput");
+const searchInput = document.getElementById("searchInput");
+
+const clanInput = document.getElementById("clanInput");
+const loadClanBtn = document.getElementById("loadClanBtn");
+const copyClanBtn = document.getElementById("copyClanBtn");
+const currentClanText = document.getElementById("currentClanText");
+
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+/* Fallback avatar */
+const FALLBACK_AVATAR =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1b2430"/>
+        <stop offset="1" stop-color="#0b1016"/>
+      </linearGradient>
+    </defs>
+    <rect width="72" height="72" rx="12" fill="url(#g)"/>
+    <circle cx="36" cy="29" r="12" fill="#66c0f4" opacity="0.35"/>
+    <path d="M18 62c4-12 14-18 18-18s14 6 18 18" fill="#66c0f4" opacity="0.25"/>
+  </svg>`);
+
+/* avatar cache */
+const avatarCache = new Map();
+const avatarInflight = new Map();
+
+/* Toast */
+let toastTimer = null;
+function ensureToast(){
+  let toast = document.getElementById("toast");
+  if(toast) return toast;
+
+  toast = document.createElement("div");
+  toast.id = "toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  toast.style.cssText = `
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+    min-width:280px; max-width:min(520px, calc(100vw - 24px));
+    padding:12px 14px; border-radius:12px;
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(15,18,24,.92);
+    color:var(--text);
+    box-shadow: 0 14px 40px rgba(0,0,0,.45);
+    opacity:0; pointer-events:none;
+    transition: opacity .18s ease, transform .18s ease;
+    display:flex; gap:10px; align-items:flex-start;
+    z-index:9999;
+  `;
+  document.body.appendChild(toast);
+  return toast;
+}
+function showToast(message, type="info"){
+  const toast = ensureToast();
+  const accent =
+    type === "success" ? "rgba(39,174,96,.9)" :
+    type === "error" ? "rgba(192,57,43,.9)" :
+    type === "warn" ? "rgba(243,156,18,.9)" :
+    "rgba(102,192,244,.9)";
+
+  toast.style.boxShadow = `inset 6px 0 0 ${accent}, 0 14px 40px rgba(0,0,0,.45)`;
+  toast.innerHTML = `<div style="line-height:1.35; font-size:13px;">${escapeHtml(message)}</div>`;
+  toast.style.opacity = "1";
+  toast.style.transform = "translateX(-50%) translateY(0)";
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{
+    toast.style.opacity = "0";
+    toast.style.transform = "translateX(-50%) translateY(6px)";
+  }, 2600);
+}
+
+function updateHeader(){
+  clanNameTop.textContent = clanName || "";
+  statusText.textContent = `${profiles.length} profile${profiles.length===1?'':'s'}`;
+  sortBtn.textContent = sortAZ ? "Sort: A–Z" : "Sort: Off";
+}
+
+function generateProfileID(){
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let id = "";
+  for(let i=0;i<10;i++) id += chars.charAt(Math.floor(Math.random() * chars.length));
+  return id;
+}
+
+function normalizeLink(link){
+  link = String(link || "").trim();
+  if(!link) return "";
+  if(!link.startsWith("http")) link = "https://" + link;
+  try{
+    const u = new URL(link);
+    u.hash = "";
+    let s = u.toString();
+    if(s.endsWith("/")) s = s.slice(0, -1);
+    return s;
+  } catch {
+    let s = link;
+    if(s.endsWith("/")) s = s.slice(0, -1);
+    return s;
+  }
+}
+
+function isDuplicate({steam, discord, steamLink}, ignoreProfileId=null){
+  const linkNorm = normalizeLink(steamLink).toLowerCase();
+  const steamNorm = String(steam).trim().toLowerCase();
+  const discordNorm = String(discord).trim().toLowerCase();
+
+  return profiles.some(p=>{
+    if(ignoreProfileId && p.profile_id === ignoreProfileId) return false;
+
+    const pLinkNorm = normalizeLink(p.steamLink).toLowerCase();
+    if(linkNorm && pLinkNorm && linkNorm === pLinkNorm) return true;
+
+    const pSteamNorm = String(p.steam).trim().toLowerCase();
+    const pDiscordNorm = String(p.discord).trim().toLowerCase();
+    return (steamNorm && discordNorm && steamNorm === pSteamNorm && discordNorm === pDiscordNorm);
+  });
+}
+
+/* Clan name from DB */
+async function loadClanNameFromSupabase(){
+  clanName = "";
+  const { data, error } = await sb
+    .from("clans")
+    .select("clan_name")
+    .eq("clan_code", clanId)
+    .maybeSingle();
+
+  if(error){
+    console.error(error);
+    updateHeader();
+    return;
+  }
+
+  clanName = data?.clan_name || "";
+  updateHeader();
+}
+
+/* --- AVATAR: CALL SUPABASE EDGE FUNCTION --- */
+async function fetchAvatarForLink(steamLink){
+  const key = normalizeLink(steamLink);
+  if(!key) return null;
+
+  const cacheKey = key.toLowerCase();
+  if(avatarCache.has(cacheKey)) return avatarCache.get(cacheKey);
+  if(avatarInflight.has(cacheKey)) return avatarInflight.get(cacheKey);
+
+  const p = (async ()=>{
+    try{
+      const res = await fetch(`${AVATAR_API_BASE}?url=${encodeURIComponent(key)}`, {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+
+      const text = await res.text(); // read raw response
+      console.log("steam-avatar status:", res.status, "body:", text);
+
+      if(!res.ok){
+        showToast(`Avatar backend error (${res.status}) — check console`, "error");
+        return null;
+      }
+
+      let json;
+      try { json = JSON.parse(text); } catch { json = null; }
+
+      if(json?.error){
+        showToast(`Steam avatar error: ${json.error}`, "error");
+        return null;
+      }
+
+      const avatar = (json && typeof json.avatar === "string") ? json.avatar : null;
+
+      if(avatar){
+        avatarCache.set(cacheKey, avatar);
+        return avatar;
+      }
+
+      showToast("No avatar returned for that profile link.", "warn");
+      return null;
+
+    } catch (e) {
+      console.log("steam-avatar fetch failed:", e);
+      showToast("Avatar request failed — check console", "error");
+      return null;
+    } finally {
+      avatarInflight.delete(cacheKey);
+    }
+  })();
+
+  avatarInflight.set(cacheKey, p);
+  return p;
+}
+
+async function hydrateAvatarsForCurrentProfiles(){
+  const concurrency = 6;
+  let idx = 0;
+
+  const work = async ()=>{
+    while(idx < profiles.length){
+      const i = idx++;
+      const prof = profiles[i];
+      if(!prof || prof.avatarUrl) continue;
+
+      const avatar = await fetchAvatarForLink(prof.steamLink);
+      if(avatar){
+        const j = profiles.findIndex(p => p.profile_id === prof.profile_id);
+        if(j >= 0){
+          profiles[j] = { ...profiles[j], avatarUrl: avatar };
+          renderProfiles();
+        }
+      }
+    }
+  };
+
+  await Promise.all(Array.from({length: concurrency}, () => work()));
+}
+
+/* Load profiles */
+async function loadClanProfiles(){
+  const clean = String(clanInput.value || "").trim().toUpperCase();
+  if(!clean){
+    showToast("Paste a clan code like CLAN-5JVEC4LE.", "error");
+    return;
+  }
+
+  clanId = clean;
+  clanInput.value = clanId;
+  currentClanText.textContent = `Current clan: ${clanId}`;
+
+  profiles = [];
+  renderProfiles();
+
+  await loadClanNameFromSupabase();
+
+  const { data, error } = await sb
+    .from("steam_profiles")
+    .select("profile_id, steam_display_name, discord_name, steam_profile_link")
+    .eq("clan_id", clanId);
+
+  if(error){
+    showToast("Load failed: " + error.message, "error");
+    console.error(error);
+    return;
+  }
+
+  profiles = (data || []).map(row => ({
+    profile_id: row.profile_id,
+    steam: row.steam_display_name,
+    discord: row.discord_name,
+    steamLink: normalizeLink(row.steam_profile_link),
+    avatarUrl: null
+  }));
+
+  renderProfiles();
+  subscribeToClanRealtime();
+  showToast(`Loaded ${profiles.length} profiles`, "success");
+
+  hydrateAvatarsForCurrentProfiles();
+}
+
+/* Supabase CRUD */
+async function supabaseInsertOne(p){
+  const { error } = await sb
+    .from("steam_profiles")
+    .insert([{
+      clan_id: clanId,
+      profile_id: p.profile_id,
+      steam_display_name: p.steam,
+      discord_name: p.discord,
+      steam_profile_link: p.steamLink
+    }]);
+
+  if(error){
+    if(error.code === "23505"){
+      showToast("That Steam link already exists in this clan.", "error");
+    } else {
+      showToast("Supabase error: " + error.message, "error");
+    }
+    console.error(error);
+    return false;
+  }
+  return true;
+}
+
+async function supabaseUpdateOne(p){
+  const { error } = await sb
+    .from("steam_profiles")
+    .update({
+      steam_display_name: p.steam,
+      discord_name: p.discord,
+      steam_profile_link: p.steamLink
+    })
+    .eq("clan_id", clanId)
+    .eq("profile_id", p.profile_id);
+
+  if(error){
+    showToast("Supabase error: " + error.message, "error");
+    console.error(error);
+    return false;
+  }
+  return true;
+}
+
+async function supabaseDeleteOne(profile_id){
+  const { error } = await sb
+    .from("steam_profiles")
+    .delete()
+    .eq("clan_id", clanId)
+    .eq("profile_id", profile_id);
+
+  if(error){
+    showToast("Supabase delete failed: " + error.message, "error");
+    console.error(error);
+    return false;
+  }
+  return true;
+}
+
+/* Realtime */
+let realtimeChannel = null;
+
+function rowToProfile(row){
+  return {
+    profile_id: row.profile_id,
+    steam: row.steam_display_name,
+    discord: row.discord_name,
+    steamLink: normalizeLink(row.steam_profile_link),
+    avatarUrl: null
+  };
+}
+function upsertLocalProfile(profile){
+  const i = profiles.findIndex(p => p.profile_id === profile.profile_id);
+  if(i >= 0) profiles[i] = { ...profiles[i], ...profile };
+  else profiles.unshift(profile);
+
+  if(profile?.steamLink){
+    fetchAvatarForLink(profile.steamLink).then((avatar)=>{
+      if(avatar){
+        const j = profiles.findIndex(p => p.profile_id === profile.profile_id);
+        if(j >= 0){
+          profiles[j] = { ...profiles[j], avatarUrl: avatar };
+          renderProfiles();
+        }
+      }
+    });
+  }
+}
+function removeLocalProfile(profile_id){
+  profiles = profiles.filter(p => p.profile_id !== profile_id);
+}
+function clearRealtime(){
+  if(realtimeChannel){ sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+}
+
+function subscribeToClanRealtime(){
+  clearRealtime();
+  if(!clanId) return;
+
+  realtimeChannel = sb
+    .channel(`steam_profiles:${clanId}`)
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "steam_profiles", filter: `clan_id=eq.${clanId}` },
+      (payload) => {
+        if(payload.eventType === "DELETE"){
+          removeLocalProfile(payload.old.profile_id);
+        } else {
+          upsertLocalProfile(rowToProfile(payload.new));
+        }
+        renderProfiles();
+      }
+    )
+    .subscribe();
+}
+
+/* UI controls */
+function setEditMode(on, steamName=""){
+  if(on){
+    addBtn.textContent = "Save changes";
+    cancelEditBtn.style.display = "inline-block";
+    editHint.textContent = `Editing: ${steamName}`;
+  } else {
+    addBtn.textContent = "Add profile";
+    cancelEditBtn.style.display = "none";
+    editHint.textContent = "";
+    editId = null;
+  }
+}
+
+document.getElementById("profileForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  addProfile();
+});
+
+cancelEditBtn.addEventListener("click", ()=>{
+  steamInput.value=""; discordInput.value=""; steamLinkInput.value="";
+  setEditMode(false);
+});
+
+searchInput.addEventListener("input", renderProfiles);
+
+sortBtn.addEventListener("click", ()=>{
+  sortAZ = !sortAZ;
+  renderProfiles();
+});
+
+clearSearchBtn.addEventListener("click", ()=>{
+  searchInput.value = "";
+  renderProfiles();
+});
+
+loadClanBtn.addEventListener("click", loadClanProfiles);
+
+copyClanBtn.addEventListener("click", ()=>{
+  if(!clanId) return showToast("No clan code set yet.", "error");
+  navigator.clipboard.writeText(clanId).then(()=>{
+    showToast("Clan code copied.", "success");
+  }).catch(()=>{
+    showToast("Clipboard copy failed (browser permission).", "error");
+  });
+});
+
+/* Add/Edit logic */
+async function addProfile(){
+  if(!clanId){
+    showToast("Load/set a clan code first (e.g., CLAN-5JVEC4LE).", "error");
+    return;
+  }
+
+  const steam = steamInput.value.trim();
+  const discord = discordInput.value.trim();
+  let steamLink = steamLinkInput.value.trim();
+
+  if(!steam || !discord || !steamLink){
+    showToast("Please fill in all required fields.", "error");
+    return;
+  }
+
+  steamLink = normalizeLink(steamLink);
+
+  if(isDuplicate({steam, discord, steamLink}, editId)){
+    showToast("That profile is already in your library.", "error");
+    return;
+  }
+
+  const profile = {
+    profile_id: editId ? editId : generateProfileID(),
+    steam,
+    discord,
+    steamLink,
+    avatarUrl: null
+  };
+
+  if(editId){
+    profiles = profiles.map(p => p.profile_id === editId ? {...p, ...profile} : p);
+    setEditMode(false);
+    renderProfiles();
+    showToast("Profile updated.", "success");
+    await supabaseUpdateOne(profile);
+  } else {
+    profiles.unshift(profile);
+    renderProfiles();
+    showToast("Profile added.", "success");
+    await supabaseInsertOne(profile);
+  }
+
+  fetchAvatarForLink(profile.steamLink).then((avatar)=>{
+    if(avatar){
+      const i = profiles.findIndex(p => p.profile_id === profile.profile_id);
+      if(i >= 0){
+        profiles[i] = { ...profiles[i], avatarUrl: avatar };
+        renderProfiles();
+      }
+    }
+  });
+
+  steamInput.value=""; discordInput.value=""; steamLinkInput.value="";
+}
+
+window.editProfile = function(profile_id){
+  const p = profiles.find(x => x.profile_id === profile_id);
+  if(!p) return;
+
+  steamInput.value = p.steam;
+  discordInput.value = p.discord;
+  steamLinkInput.value = p.steamLink;
+  editId = profile_id;
+
+  setEditMode(true, p.steam);
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
+window.removeProfile = async function(profile_id){
+  profiles = profiles.filter(p => p.profile_id !== profile_id);
+  renderProfiles();
+  showToast("Profile removed.", "warn");
+  await supabaseDeleteOne(profile_id);
+};
+
+/* Render */
+function renderProfiles(){
+  const grid = document.getElementById("profileGrid");
+  const empty = document.getElementById("emptyState");
+  const search = searchInput.value.toLowerCase();
+
+  grid.innerHTML = "";
+
+  let filtered = profiles.filter(p =>
+    p.steam.toLowerCase().includes(search) ||
+    p.discord.toLowerCase().includes(search) ||
+    p.steamLink.toLowerCase().includes(search)
+  );
+
+  if(sortAZ) filtered.sort((a,b)=>a.steam.localeCompare(b.steam));
+
+  filtered.forEach(p=>{
+    const div = document.createElement("div");
+    div.className = "card";
+
+    const avatarSrc = p.avatarUrl || FALLBACK_AVATAR;
+
+    div.innerHTML = `
+      <div class="row">
+        <img class="avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(p.steam)} avatar"
+             loading="lazy"
+             onerror="this.onerror=null; this.src='${escapeHtml(FALLBACK_AVATAR)}';" />
+        <div class="who">
+          <strong>${escapeHtml(p.steam)}</strong>
+          <span>${escapeHtml(p.discord)}</span>
+          <a href="${escapeHtml(p.steamLink)}" target="_blank" rel="noopener noreferrer">Open Steam profile</a>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-secondary" onclick="editProfile('${p.profile_id}')">Edit</button>
+        <button class="btn-danger" onclick="removeProfile('${p.profile_id}')">Remove</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+
+  empty.style.display = (filtered.length === 0) ? "block" : "none";
+  updateHeader();
+}
+
+/* Safety */
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* Boot */
+updateHeader();
+renderProfiles();
+</script>
+
+</body>
+</html>
